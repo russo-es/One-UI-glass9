@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Liquid One UI — Motore Globale iOS 26 Liquid Glass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #06090f;
+      --panel-bg: rgba(15, 23, 42, 0.78);
+      --panel-border: rgba(255, 255, 255, 0.12);
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+
+      --glass-blur: 22px;
+      --glass-tint: 0.24;
+      --glass-sat: 1.45;
+      --glass-rim: 0.42;
+      --glass-grain: 0.03;
+      --glass-refract: 14;
+      --glass-shimmer-sec: 7s;
+      --glass-parallax: 14px;
+      --light-x: 24%;
+      --light-y: 12%;
+
+      --clock-scale: 1.38;
+      --clock-tint: 0.24;
+      --clock-rim: 0.78;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 0%, #0f1f38 0%, var(--bg-app) 62%);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .app-shell { grid-template-columns: 1fr; }
+    }
+
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.35), rgba(168,85,247,0.28));
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: var(--text-muted); }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(125,211,252,0.45);
+    }
+
+    .controls-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(2,6,23,0.65);
+      padding: 5px;
+      border-radius: 14px;
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--text-muted);
+      padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(56,189,248,0.2); color: #fff; }
+
+    .section-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); font-weight: 700; margin: 2px 0 6px;
+    }
+
+    .preset-grid, .wp-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .chip {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-main);
+      padding: 8px 10px; border-radius: 12px;
+      font-size: 12px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .chip.active { border-color: var(--accent); background: rgba(56,189,248,0.18); }
+
+    .slider-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+      font-size: 12px; margin-bottom: 6px;
+    }
+
+    /* Sfondi */
+    .wp-lagoon {
+      background:
+        radial-gradient(ellipse at 52% 22%, rgba(255,244,204,0.45), transparent 45%),
+        radial-gradient(circle at 20% 35%, rgba(20,83,45,0.7), transparent 55%),
+        radial-gradient(circle at 82% 38%, rgba(15,118,110,0.65), transparent 55%),
+        radial-gradient(ellipse at 50% 78%, rgba(6,182,212,0.75), transparent 58%),
+        linear-gradient(180deg, #06281c 0%, #0b3b3d 55%, #041d29 100%);
+    }
+    .wp-aurora {
+      background:
+        radial-gradient(circle at 20% 18%, rgba(56,189,248,0.65), transparent 48%),
+        radial-gradient(circle at 82% 28%, rgba(168,85,247,0.6), transparent 52%),
+        radial-gradient(circle at 48% 82%, rgba(16,185,129,0.45), transparent 55%),
+        linear-gradient(160deg, #060914 0%, #111827 100%);
+    }
+    .wp-sunset {
+      background:
+        radial-gradient(circle at 75% 22%, rgba(251,146,60,0.75), transparent 48%),
+        radial-gradient(circle at 25% 55%, rgba(244,63,94,0.6), transparent 55%),
+        radial-gradient(circle at 50% 95%, rgba(30,27,75,0.95), transparent 60%),
+        linear-gradient(180deg, #1e1b4b 0%, #090d16 100%);
+    }
+    .wp-amoled {
+      background:
+        radial-gradient(circle at 50% 30%, rgba(37,99,235,0.26), transparent 55%),
+        linear-gradient(180deg, #020408 0%, #000000 100%);
+    }
+
+    /* Telefono Galaxy */
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone {
+      width: 374px; max-width: 100%; height: 780px;
+      border-radius: 46px; padding: 11px;
+      background: linear-gradient(145deg, #334155, #0f172a 45%, #1e293b);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+      position: relative;
+    }
+    .screen {
+      width: 100%; height: 100%; border-radius: 36px;
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
+    }
+    .wallpaper {
+      position: absolute; inset: -24px;
+      transition: transform 0.25s ease-out;
+      transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+      z-index: 0;
+    }
+    .grain-layer {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      opacity: var(--glass-grain);
+      background-image: radial-gradient(rgba(255,255,255,0.55) 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+    }
+
+    .status-bar {
+      position: relative; z-index: 5;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 20px 6px; font-size: 12px; font-weight: 700;
+    }
+    .punch-hole {
+      width: 11px; height: 11px; border-radius: 999px;
+      background: #020617; box-shadow: 0 0 0 2px rgba(255,255,255,0.08);
+    }
+
+    .liquid-surface {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at var(--light-x) var(--light-y), rgba(255,255,255, calc(var(--glass-rim) * 0.65)), transparent 55%),
+        rgba(255, 255, 255, calc(var(--glass-tint) * 0.45));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      border: 1px solid rgba(255,255,255, calc(var(--glass-rim) * 0.72));
+      box-shadow: inset 0 1px 0 rgba(255,255,255, calc(var(--glass-rim) * 0.9)), 0 12px 32px rgba(0,0,0,0.28);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .liquid-surface::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,0.22) 50%, transparent 68%);
+      transform: translateX(-140%);
+      animation: liquidShimmer var(--glass-shimmer-sec) ease-in-out infinite;
+    }
+    @keyframes liquidShimmer {
+      0%, 72% { transform: translateX(-140%); }
+      100% { transform: translateX(160%); }
+    }
+    .liquid-surface:active { transform: scale(0.97); }
+
+    body.reduced-motion .liquid-surface::after,
+    body.reduced-motion .wallpaper { animation: none !important; transition: none !important; }
+    body.battery-saver .liquid-surface {
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+      background: rgba(9, 12, 16, 0.94) !important;
+    }
+
+    .view { position: relative; z-index: 3; flex: 1; padding: 10px 14px 18px; display: none; flex-direction: column; gap: 12px; }
+    .view.active { display: flex; }
+
+    /* Home One UI */
+    .widget-card { border-radius: 24px; padding: 14px 16px; }
+    .widget-row { display: flex; justify-content: space-between; align-items: center; }
+    .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; margin-top: auto; margin-bottom: 8px; }
+    .app-item { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; }
+    .app-icon {
+      width: 50px; height: 50px; border-radius: 16px;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    }
+    .dock { border-radius: 26px; padding: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    /* Quick Settings & Notifiche */
+    .qs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .qs-tile { border-radius: 22px; padding: 14px; font-size: 12px; font-weight: 700; }
+    .notif-card { border-radius: 20px; padding: 12px 14px; font-size: 12px; }
+
+    /* Lockscreen + Orologio gigante iOS 26 SVG puro */
+    .lock-header { text-align: center; margin-top: 2px; }
+    .lock-date { font-size: 12px; font-weight: 600; opacity: 0.92; }
+    .ios-clock-wrap {
+      width: 100%;
+      display: flex; justify-content: center; align-items: center;
+      margin: 2px 0;
+    }
+    .ios-clock-svg {
+      width: 96%;
+      height: auto;
+      transform: scaleY(var(--clock-scale));
+      transform-origin: center center;
+      overflow: visible;
+    }
+    .lock-cards { margin-top: auto; display: flex; flex-direction: column; gap: 9px; margin-bottom: 8px; }
+    .lock-actions { display: flex; justify-content: space-between; padding: 0 18px 6px; }
+    .lock-btn { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; font-size: 15px; }
+
+    /* Guida UI */
+    .guide-box { border-radius: 20px; padding: 13px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+    .check-item { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+    .check-item input { margin-top: 2px; accent-color: var(--accent); }
+    .progress-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #34d399); transition: width 0.25s ease; }
+
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.95); border: 1px solid rgba(56,189,248,0.5);
+      color: #fff; padding: 9px 14px; border-radius: 12px; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- Filtro SVG per rifrazione/caustiche del Liquid Glass -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="liquidRefractFilter" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence id="refractTurbulence" type="fractalNoise" baseFrequency="0.012 0.024" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap id="refractDisplacement" in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">L1</div>
+        <div>
+          <h1>Liquid One UI</h1>
+          <p>Motore Globale iOS 26 Liquid Glass · Identità Samsung preservata</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn primary" id="exportJsonBtn">Esporta JSON Token</button>
+        <button class="btn" id="resetBtn">Reset</button>
+      </div>
+    </header>
+
+    <aside class="controls-card">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-view="home">Home</button>
+        <button class="tab-btn" data-view="qs">Controlli</button>
+        <button class="tab-btn" data-view="lock">Blocco</button>
+        <button class="tab-btn" data-view="guide">Guida UI</button>
+      </div>
+
+      <div>
+        <div class="section-title">Preset ottici</div>
+        <div class="preset-grid">
+          <button class="chip active" data-preset="ios26">iOS 26 Pure</button>
+          <button class="chip" data-preset="oneui">One UI Balanced</button>
+          <button class="chip" data-preset="amoled">AMOLED Battery</button>
+          <button class="chip" data-preset="crystal">Crystal Clear</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Sfondo</div>
+        <div class="wp-grid">
+          <button class="chip active" data-wp="wp-lagoon">Foresta Laguna</button>
+          <button class="chip" data-wp="wp-aurora">Aurora Galaxy</button>
+          <button class="chip" data-wp="wp-sunset">Tramonto AMOLED</button>
+          <button class="chip" data-wp="wp-amoled">Nero AMOLED</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Calibrazione Liquid Glass globale</div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Blur</span><span id="vBlur">22px</span></div>
+          <input type="range" id="sBlur" min="0" max="44" value="22" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Opacità tinta</span><span id="vTint">24%</span></div>
+          <input type="range" id="sTint" min="4" max="75" value="24" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Saturazione</span><span id="vSat">145%</span></div>
+          <input type="range" id="sSat" min="80" max="220" value="145" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Bordo speculare (rim)</span><span id="vRim">42%</span></div>
+          <input type="range" id="sRim" min="0" max="100" value="42" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Rifrazione SVG</span><span id="vRefract">14</span></div>
+          <input type="range" id="sRefract" min="0" max="36" value="14" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Micro-grana</span><span id="vGrain">3%</span></div>
+          <input type="range" id="sGrain" min="0" max="10" value="3" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Parallasse</span><span id="vParallax">14px</span></div>
+          <input type="range" id="sParallax" min="0" max="28" value="14" />
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Orologio gigante iOS 26 (Lockscreen)</div>
+        <label class="toggle-row">
+          <span>Attiva orologio gigante iOS 26</span>
+          <input type="checkbox" id="tGiantClock" checked />
+        </label>
+        <div class="slider-row">
+          <div class="slider-head"><span>Altezza verticale</span><span id="vClockScale">1.38x</span></div>
+          <input type="range" id="sClockScale" min="105" max="168" value="138" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Opacità vetro cifre</span><span id="vClockTint">24%</span></div>
+          <input type="range" id="sClockTint" min="5" max="60" value="24" />
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Sistema &amp; Fallback</div>
+        <label class="toggle-row">
+          <span>Riduci movimento</span>
+          <input type="checkbox" id="tReducedMotion" />
+        </label>
+        <label class="toggle-row">
+          <span>Risparmio batteria (fallback solido)</span>
+          <input type="checkbox" id="tBatterySaver" />
+        </label>
+      </div>
+    </aside>
+
+    <main class="phone-wrap">
+      <div class="phone" id="phoneFrame">
+        <div class="screen">
+          <div class="wallpaper wp-lagoon" id="wallpaper"></div>
+          <div class="grain-layer"></div>
+
+          <div class="status-bar">
+            <span>12:12</span>
+            <span class="punch-hole"></span>
+            <span>5G · 88%</span>
+          </div>
+
+          <!-- SCHERMATA HOME -->
+          <section class="view active" id="view-home">
+            <div class="liquid-surface widget-card">
+              <div class="widget-row">
+                <div>
+                  <div style="font-size:28px;font-weight:800;line-height:1">14°</div>
+                  <div style="font-size:11px;opacity:.85;margin-top:4px">Milano · Visibilità ottima</div>
+                </div>
+                <div style="text-align:right;font-size:11px;opacity:.85">One UI Widget<br/>Liquid Glass</div>
+              </div>
+            </div>
+
+            <div class="app-grid">
+              <div class="app-item"><div class="app-icon" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)">PH</div><span>Telefono</span></div>
+              <div class="app-item"><div class="app-icon" style="background:linear-gradient(135deg,#10b981,#059669)">MS</div><span>Messaggi</span></div>
+              <div class="app-item"><div class="app-icon" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">GA</div><span>Galleria</span></div>
+              <div class="app-item"><div class="app-icon" style="background:linear-gradient(135deg,#6366f1,#4f46e5)">IM</div><span>Impostazioni</span></div>
+              <div class="app-item"><div class="app-icon" style="background:linear-gradient(135deg,#ec4899,#db2777)">CA</div><span>Fotocamera</span></div>
+              <div class="app-item"><div class="app-icon" style="background:linear-gradient(135deg,#14b8a6,#0d9488)">AR</div><span>Archivi</span></div>
+              <div class="app-item"><div class="app-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">CL</div><span>Calendario</span></div>
+              <div class="app-item"><div class="app-icon" style="background:linear-gradient(135deg,#334155,#0f172a)">GL</div><span>Galaxy Store</span></div>
+            </div>
+
+            <div class="liquid-surface dock">
+              <div class="app-item"><div class="app-icon" style="width:42px;height:42px;background:rgba(14,165,233,0.45)">PH</div></div>
+              <div class="app-item"><div class="app-icon" style="width:42px;height:42px;background:rgba(16,185,129,0.45)">MS</div></div>
+              <div class="app-item"><div class="app-icon" style="width:42px;height:42px;background:rgba(99,102,241,0.45)">BR</div></div>
+              <div class="app-item"><div class="app-icon" style="width:42px;height:42px;background:rgba(245,158,11,0.45)">CA</div></div>
+            </div>
+          </section>
+
+          <!-- CONTROLLI & NOTIFICHE -->
+          <section class="view" id="view-qs">
+            <div class="qs-grid">
+              <div class="liquid-surface qs-tile">Wi-Fi · Attivo</div>
+              <div class="liquid-surface qs-tile">Bluetooth · Galaxy Buds</div>
+              <div class="liquid-surface qs-tile">Audio · Dolby Atmos</div>
+              <div class="liquid-surface qs-tile">Risparmio · Off</div>
+            </div>
+            <div class="liquid-surface notif-card">
+              <strong>Samsung One UI</strong>
+              <div style="opacity:.85;margin-top:3px">Pannello rapido calibrato con Liquid Glass e contrasto leggibile.</div>
+            </div>
+            <div class="liquid-surface notif-card">
+              <strong>Messaggi</strong>
+              <div style="opacity:.85;margin-top:3px">Nuovo allegato ricevuto · Tocca per leggere.</div>
+            </div>
+          </section>
+
+          <!-- SCHERMATA DI BLOCCO -->
+          <section class="view" id="view-lock">
+            <div class="lock-header">
+              <div class="lock-date" id="lockDate">Mar 22 Dic · One UI Lock</div>
+              <div id="standardClock" style="display:none;font-size:56px;font-weight:800;margin-top:6px">12:12</div>
+            </div>
+
+            <div class="ios-clock-wrap" id="giantClockWrap">
+              <svg class="ios-clock-svg" viewBox="0 0 640 240" role="img" aria-label="12:12">
+                <defs>
+                  <linearGradient id="iosGlassFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38" />
+                    <stop offset="52%" stop-color="#e2e8f0" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.32" />
+                  </linearGradient>
+                  <linearGradient id="iosRimStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.85" />
+                  </linearGradient>
+                </defs>
+                <text x="320" y="205" text-anchor="middle"
+                  font-family="'Barlow Condensed', sans-serif"
+                  font-weight="900" font-size="228" letter-spacing="-4"
+                  fill="url(#iosGlassFill)"
+                  stroke="url(#iosRimStroke)"
+                  stroke-width="3.2"
+                  paint-order="stroke fill">12:12</text>
+              </svg>
+            </div>
+
+            <div class="lock-cards">
+              <div class="liquid-surface notif-card">
+                <strong>Calendario · 14:00</strong>
+                <div style="opacity:.88;margin-top:2px">Review prototipo Galaxy S24 Plus</div>
+              </div>
+              <div class="liquid-surface notif-card">
+                <strong>Meteo</strong>
+                <div style="opacity:.88;margin-top:2px">14° · Visibilità ottima</div>
+              </div>
+              <div class="lock-actions">
+                <div class="liquid-surface lock-btn">🔦</div>
+                <div class="liquid-surface lock-btn">📷</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- GUIDA UI -->
+          <section class="view" id="view-guide">
+            <div class="liquid-surface guide-box">
+              <strong>Integrazione Samsung One UI (senza root)</strong>
+              <div class="progress-bar"><div class="progress-fill" id="guideProgress"></div></div>
+              <div id="guidePct" style="font-size:11px;opacity:.85">0/4 completati</div>
+              <label class="check-item"><input type="checkbox" class="g-check" /><span>Esporta `liquid_tokens.json` e inseriscilo nell'app.</span></label>
+              <label class="check-item"><input type="checkbox" class="g-check" /><span>Mantieni le icone Samsung originali sulla Home.</span></label>
+              <label class="check-item"><input type="checkbox" class="g-check" /><span>Allinea pannello/trasparenze con Good Lock / Theme Park.</span></label>
+              <label class="check-item"><input type="checkbox" class="g-check" /><span>Verifica leggibilità notifiche in modalità AMOLED scura.</span></label>
+              <button class="btn primary" id="copySummaryBtn" style="margin-top:4px">Copia riepilogo valori</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const root = document.documentElement;
+    const wallpaper = document.getElementById("wallpaper");
+    const toast = document.getElementById("toast");
+
+    const state = {
+      view: "home",
+      preset: "ios26",
+      wp: "wp-lagoon",
+      blur: 22,
+      tint: 24,
+      sat: 145,
+      rim: 42,
+      refract: 14,
+      grain: 3,
+      parallax: 14,
+      giantClock: true,
+      clockScale: 138,
+      clockTint: 24,
+      reducedMotion: false,
+      batterySaver: false
+    };
+
+    const presets = {
+      ios26:  { blur: 22, tint: 24, sat: 155, rim: 52, refract: 16, grain: 3, clockScale: 142, clockTint: 22 },
+      oneui:  { blur: 26, tint: 34, sat: 135, rim: 36, refract: 10, grain: 3, clockScale: 128, clockTint: 28 },
+      amoled: { blur: 14, tint: 48, sat: 115, rim: 24, refract: 4,  grain: 5, clockScale: 122, clockTint: 32 },
+      crystal:{ blur: 12, tint: 12, sat: 170, rim: 70, refract: 22, grain: 2, clockScale: 150, clockTint: 16 }
+    };
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function applyState() {
+      root.style.setProperty("--glass-blur", state.blur + "px");
+      root.style.setProperty("--glass-tint", (state.tint / 100).toFixed(2));
+      root.style.setProperty("--glass-sat", (state.sat / 100).toFixed(2));
+      root.style.setProperty("--glass-rim", (state.rim / 100).toFixed(2));
+      root.style.setProperty("--glass-refract", state.refract);
+      root.style.setProperty("--glass-grain", (state.grain / 100).toFixed(2));
+      root.style.setProperty("--glass-parallax", state.parallax + "px");
+      root.style.setProperty("--clock-scale", (state.clockScale / 100).toFixed(2));
+      root.style.setProperty("--clock-tint", (state.clockTint / 100).toFixed(2));
+
+      document.getElementById("refractDisplacement").setAttribute("scale", state.refract);
+
+      document.getElementById("vBlur").textContent = state.blur + "px";
+      document.getElementById("vTint").textContent = state.tint + "%";
+      document.getElementById("vSat").textContent = state.sat + "%";
+      document.getElementById("vRim").textContent = state.rim + "%";
+      document.getElementById("vRefract").textContent = state.refract;
+      document.getElementById("vGrain").textContent = state.grain + "%";
+      document.getElementById("vParallax").textContent = state.parallax + "px";
+      document.getElementById("vClockScale").textContent = (state.clockScale / 100).toFixed(2) + "x";
+      document.getElementById("vClockTint").textContent = state.clockTint + "%";
+
+      document.getElementById("sBlur").value = state.blur;
+      document.getElementById("sTint").value = state.tint;
+      document.getElementById("sSat").value = state.sat;
+      document.getElementById("sRim").value = state.rim;
+      document.getElementById("sRefract").value = state.refract;
+      document.getElementById("sGrain").value = state.grain;
+      document.getElementById("sParallax").value = state.parallax;
+      document.getElementById("sClockScale").value = state.clockScale;
+      document.getElementById("sClockTint").value = state.clockTint;
+
+      document.getElementById("tGiantClock").checked = state.giantClock;
+      document.getElementById("tReducedMotion").checked = state.reducedMotion;
+      document.getElementById("tBatterySaver").checked = state.batterySaver;
+
+      document.getElementById("giantClockWrap").style.display = state.giantClock ? "flex" : "none";
+      document.getElementById("standardClock").style.display = state.giantClock ? "none" : "block";
+
+      document.body.classList.toggle("reduced-motion", state.reducedMotion);
+      document.body.classList.toggle("battery-saver", state.batterySaver);
+
+      wallpaper.className = "wallpaper " + state.wp;
+
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + state.view));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+      document.querySelectorAll("[data-preset]").forEach(c => c.classList.toggle("active", c.dataset.preset === state.preset));
+      document.querySelectorAll("[data-wp]").forEach(c => c.classList.toggle("active", c.dataset.wp === state.wp));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.view = btn.dataset.view; applyState(); });
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(chip => {
+      chip.addEventListener("click", () => {
+        state.preset = chip.dataset.preset;
+        Object.assign(state, presets[state.preset]);
+        applyState();
+      });
+    });
+
+    document.querySelectorAll("[data-wp]").forEach(chip => {
+      chip.addEventListener("click", () => { state.wp = chip.dataset.wp; applyState(); });
+    });
+
+    const mapSliders = [
+      ["sBlur", "blur"], ["sTint", "tint"], ["sSat", "sat"], ["sRim", "rim"],
+      ["sRefract", "refract"], ["sGrain", "grain"], ["sParallax", "parallax"],
+      ["sClockScale", "clockScale"], ["sClockTint", "clockTint"]
+    ];
+    mapSliders.forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("input", e => { state[key] = Number(e.target.value); applyState(); });
+    });
+
+    document.getElementById("tGiantClock").addEventListener("change", e => { state.giantClock = e.target.checked; applyState(); });
+    document.getElementById("tReducedMotion").addEventListener("change", e => { state.reducedMotion = e.target.checked; applyState(); });
+    document.getElementById("tBatterySaver").addEventListener("change", e => { state.batterySaver = e.target.checked; applyState(); });
+
+    const phoneFrame = document.getElementById("phoneFrame");
+    phoneFrame.addEventListener("pointermove", e => {
+      if (state.reducedMotion || state.batterySaver) return;
+      const r = phoneFrame.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      const amp = state.parallax * 0.65;
+      root.style.setProperty("--px", (-nx * amp).toFixed(1) + "px");
+      root.style.setProperty("--py", (-ny * amp).toFixed(1) + "px");
+      root.style.setProperty("--light-x", (50 + nx * 38) + "%");
+      root.style.setProperty("--light-y", (25 + ny * 35) + "%");
+    });
+
+    const checks = [...document.querySelectorAll(".g-check")];
+    function updateGuide() {
+      const saved = JSON.parse(localStorage.getItem("liquid_one_ui_guide") || "[]");
+      checks.forEach((el, i) => { el.checked = Boolean(saved[i]); });
+      const done = checks.filter(c => c.checked).length;
+      document.getElementById("guideProgress").style.width = (done / checks.length * 100) + "%";
+      document.getElementById("guidePct").textContent = `${done}/${checks.length} completati`;
+    }
+    checks.forEach((el, i) => {
+      el.addEventListener("change", () => {
+        const saved = checks.map(c => c.checked);
+        localStorage.setItem("liquid_one_ui_guide", JSON.stringify(saved));
+        updateGuide();
+      });
+    });
+
+    document.getElementById("copySummaryBtn").addEventListener("click", () => {
+      const txt = `Liquid One UI (${state.preset}, ${state.wp}) | Blur ${state.blur}px, Tint ${state.tint}%, Sat ${state.sat}%, Rim ${state.rim}%, Refract ${state.refract}, Clock ${state.giantClock ? (state.clockScale/100).toFixed(2)+'x' : 'OFF'}`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      showToast("Riepilogo copiato");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ packName: "LiquidOneUI", preserveSamsungIcons: true, state }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "liquid_tokens.json";
+      a.click();
+      showToast("Esportato liquid_tokens.json");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      Object.assign(state, { view: "home", preset: "ios26", wp: "wp-lagoon", parallax: 14, giantClock: true, reducedMotion: false, batterySaver: false }, presets.ios26);
+      applyState();
+      showToast("Parametri ripristinati");
+    });
+
+    updateGuide();
+    applyState();
+  </script>
+</body>
+</html>
